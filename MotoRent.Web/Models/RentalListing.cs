@@ -31,4 +31,6 @@ public class RentalListing
     public string OwnerId { get; set; } = null!;
 
     public IdentityUser Owner { get; set; } = null!;
+
+    public int? CoverImageId { get; set; }
 }

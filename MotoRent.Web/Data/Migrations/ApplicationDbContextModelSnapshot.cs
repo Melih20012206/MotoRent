@@ -259,6 +259,9 @@ namespace MotoRent.Web.Data.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
+                    b.Property<int?>("CoverImageId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("DailyPrice")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");

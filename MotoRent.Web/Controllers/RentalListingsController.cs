@@ -74,20 +74,21 @@ public class RentalListingsController : Controller
         ViewData["Sort"] = selectedSort;
 
         var listings = await orderedQuery
-    .Select(listing => new RentalListingCardViewModel
-    {
-            Id = listing.Id,
-            Make = listing.Make,
-            Model = listing.Model,
-            City = listing.City,
-            DailyPrice = listing.DailyPrice,
-            CoverImageId = dbContext.RentalListingImages
-                .Where(image => image.RentalListingId == listing.Id)
-                .OrderBy(image => image.Id)
-                .Select(image => (int?)image.Id)
-                .FirstOrDefault()
-    })
-                .ToListAsync();
+            .Select(listing => new RentalListingCardViewModel
+            {
+                Id = listing.Id,
+                Make = listing.Make,
+                Model = listing.Model,
+                City = listing.City,
+                DailyPrice = listing.DailyPrice,
+                CoverImageId = dbContext.RentalListingImages
+                    .Where(image => image.RentalListingId == listing.Id)
+                    .OrderByDescending(image => (int?)image.Id == listing.CoverImageId)
+                    .ThenBy(image => image.Id)
+                    .Select(image => (int?)image.Id)
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
 
         return View(listings);
     }
@@ -139,7 +140,8 @@ public class RentalListingsController : Controller
 
         var imageIds = await dbContext.RentalListingImages
             .Where(image => image.RentalListingId == id)
-            .OrderBy(image => image.Id)
+            .OrderByDescending(image => (int?)image.Id == listing.CoverImageId)
+            .ThenBy(image => image.Id)
             .Select(image => image.Id)
             .ToListAsync();
 
@@ -225,6 +227,35 @@ public class RentalListingsController : Controller
         }
 
         TempData["SuccessMessage"] = "Снимката е добавена.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetCoverImage(int id, int imageId)
+    {
+        var ownerId = userManager.GetUserId(User);
+
+        if (ownerId is null)
+        {
+            return Forbid();
+        }
+
+        var updatedCount = await dbContext.RentalListings
+            .Where(listing =>
+                listing.Id == id &&
+                listing.OwnerId == ownerId &&
+                dbContext.RentalListingImages.Any(image =>
+                    image.Id == imageId && image.RentalListingId == listing.Id))
+            .ExecuteUpdateAsync(update =>
+                update.SetProperty(listing => listing.CoverImageId, (int?)imageId));
+
+        if (updatedCount == 0)
+        {
+            return NotFound();
+        }
+
+        TempData["SuccessMessage"] = "Снимката е зададена като корица.";
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -403,7 +434,9 @@ public class RentalListingsController : Controller
                 return NotFound();
             }
 
-            TempData["ErrorMessage"] = "Обявата има заявки за наем и не може да бъде изтрита.";
+            TempData["ErrorMessage"] =
+                "Обявата има заявки за наем и не може да бъде изтрита.";
+
             return RedirectToAction(nameof(Mine));
         }
 
