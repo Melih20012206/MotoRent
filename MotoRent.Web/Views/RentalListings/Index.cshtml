@@ -1,4 +1,4 @@
-﻿@model IReadOnlyList<MotoRent.Web.Models.RentalListing>
+﻿@model IReadOnlyList<MotoRent.Web.Models.RentalListingCardViewModel>
 
 @{
     ViewData["Title"] = "Мотори под наем";
@@ -80,17 +80,7 @@ else
         @foreach (var listing in Model)
         {
             <div class="col-sm-6 col-lg-4">
-                <article class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5">@listing.Make @listing.Model</h2>
-                        <p class="text-muted mb-2">@listing.City</p>
-                        <p class="fw-bold mb-0">@listing.DailyPrice.ToString("0.00") € / ден</p>
-
-                        <a asp-action="Details"
-                           asp-route-id="@listing.Id"
-                           class="btn btn-outline-primary mt-3">Виж обявата</a>
-                    </div>
-                </article>
+                <partial name="_RentalListingCard" model="listing" />
             </div>
         }
     </div>

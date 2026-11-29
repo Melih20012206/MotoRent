@@ -73,7 +73,21 @@ public class RentalListingsController : Controller
         ViewData["Search"] = term;
         ViewData["Sort"] = selectedSort;
 
-        var listings = await orderedQuery.ToListAsync();
+        var listings = await orderedQuery
+    .Select(listing => new RentalListingCardViewModel
+    {
+            Id = listing.Id,
+            Make = listing.Make,
+            Model = listing.Model,
+            City = listing.City,
+            DailyPrice = listing.DailyPrice,
+            CoverImageId = dbContext.RentalListingImages
+                .Where(image => image.RentalListingId == listing.Id)
+                .OrderBy(image => image.Id)
+                .Select(image => (int?)image.Id)
+                .FirstOrDefault()
+    })
+                .ToListAsync();
 
         return View(listings);
     }
