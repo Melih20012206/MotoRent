@@ -243,6 +243,63 @@ namespace MotoRent.Web.Data.Migrations
                     b.ToTable("FavoriteListings");
                 });
 
+            modelBuilder.Entity("MotoRent.Web.Models.RentalCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RentalCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Пистов / Спортен"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Нейкед"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Турър"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Адвенчър"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Ендуро"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Круизър / Чопър"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Скутер"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Друг"
+                        });
+                });
+
             modelBuilder.Entity("MotoRent.Web.Models.RentalListing", b =>
                 {
                     b.Property<int>("Id")
@@ -298,6 +355,8 @@ namespace MotoRent.Web.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Category");
 
                     b.HasIndex("OwnerId");
 
@@ -439,6 +498,11 @@ namespace MotoRent.Web.Data.Migrations
 
             modelBuilder.Entity("MotoRent.Web.Models.RentalListing", b =>
                 {
+                    b.HasOne("MotoRent.Web.Models.RentalCategory", null)
+                        .WithMany()
+                        .HasForeignKey("Category")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")

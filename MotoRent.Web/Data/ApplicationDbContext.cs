@@ -16,6 +16,8 @@ public class ApplicationDbContext : IdentityDbContext
 
     public DbSet<RentalListing> RentalListings => Set<RentalListing>();
 
+    public DbSet<RentalCategory> RentalCategories => Set<RentalCategory>();
+
     public DbSet<RentalRequest> RentalRequests => Set<RentalRequest>();
 
     public DbSet<FavoriteListing> FavoriteListings => Set<FavoriteListing>();
@@ -31,14 +33,36 @@ public class ApplicationDbContext : IdentityDbContext
             .HasColumnType("date")
             .IsConcurrencyToken();
 
+        builder.Entity<RentalCategory>(category =>
+        {
+            category.HasKey(item => item.Id);
+            category.Property(item => item.Id).ValueGeneratedNever();
+            category.Property(item => item.Name).IsRequired().HasMaxLength(60);
+
+            category.HasData(
+                new RentalCategory { Id = MotorcycleCategory.Sport, Name = "Пистов / Спортен" },
+                new RentalCategory { Id = MotorcycleCategory.Naked, Name = "Нейкед" },
+                new RentalCategory { Id = MotorcycleCategory.Touring, Name = "Турър" },
+                new RentalCategory { Id = MotorcycleCategory.Adventure, Name = "Адвенчър" },
+                new RentalCategory { Id = MotorcycleCategory.Enduro, Name = "Ендуро" },
+                new RentalCategory { Id = MotorcycleCategory.Cruiser, Name = "Круизър / Чопър" },
+                new RentalCategory { Id = MotorcycleCategory.Scooter, Name = "Скутер" },
+                new RentalCategory { Id = MotorcycleCategory.Other, Name = "Друг" });
+        });
+
         builder.Entity<RentalListing>(listing =>
         {
-            listing.Property(x => x.DailyPrice)
+            listing.HasOne<RentalCategory>()
+                .WithMany()
+                .HasForeignKey(item => item.Category)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            listing.Property(item => item.DailyPrice)
                 .HasPrecision(10, 2);
 
-            listing.HasOne(x => x.Owner)
+            listing.HasOne(item => item.Owner)
                 .WithMany()
-                .HasForeignKey(x => x.OwnerId)
+                .HasForeignKey(item => item.OwnerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             listing.ToTable(table => table.HasCheckConstraint(
@@ -48,37 +72,37 @@ public class ApplicationDbContext : IdentityDbContext
 
         builder.Entity<RentalRequest>(request =>
         {
-            request.HasOne(x => x.RentalListing)
+            request.HasOne(item => item.RentalListing)
                 .WithMany()
-                .HasForeignKey(x => x.RentalListingId)
+                .HasForeignKey(item => item.RentalListingId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            request.HasOne(x => x.Renter)
+            request.HasOne(item => item.Renter)
                 .WithMany()
-                .HasForeignKey(x => x.RenterId)
+                .HasForeignKey(item => item.RenterId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<FavoriteListing>(favorite =>
         {
-            favorite.HasKey(x => new { x.UserId, x.RentalListingId });
+            favorite.HasKey(item => new { item.UserId, item.RentalListingId });
 
-            favorite.HasOne(x => x.User)
+            favorite.HasOne(item => item.User)
                 .WithMany()
-                .HasForeignKey(x => x.UserId)
+                .HasForeignKey(item => item.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            favorite.HasOne(x => x.RentalListing)
+            favorite.HasOne(item => item.RentalListing)
                 .WithMany()
-                .HasForeignKey(x => x.RentalListingId)
+                .HasForeignKey(item => item.RentalListingId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<RentalListingImage>(image =>
         {
-            image.HasOne(x => x.RentalListing)
+            image.HasOne(item => item.RentalListing)
                 .WithMany()
-                .HasForeignKey(x => x.RentalListingId)
+                .HasForeignKey(item => item.RentalListingId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }
