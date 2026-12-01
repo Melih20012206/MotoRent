@@ -31,6 +31,38 @@
 <p>Категория: @(categoryName ?? "Без категория")</p>
 <p class="fw-bold">@listing.DailyPrice.ToString("0.00") € / ден</p>
 
+@if (listing.Year.HasValue ||
+     listing.RequiredLicenseCategory.HasValue ||
+     listing.EngineDisplacementCc.HasValue ||
+     listing.PowerHp.HasValue)
+{
+    <dl class="row">
+        @if (listing.Year is int year)
+        {
+            <dt class="col-sm-5">Година на производство</dt>
+            <dd class="col-sm-7">@year</dd>
+        }
+
+        @if (listing.RequiredLicenseCategory is { } licenseCategory)
+        {
+            <dt class="col-sm-5">Изисквана категория на книжката</dt>
+            <dd class="col-sm-7">@licenseCategory</dd>
+        }
+
+        @if (listing.EngineDisplacementCc is int displacement)
+        {
+            <dt class="col-sm-5">Кубатура</dt>
+            <dd class="col-sm-7">@displacement см³</dd>
+        }
+
+        @if (listing.PowerHp is int power)
+        {
+            <dt class="col-sm-5">Мощност</dt>
+            <dd class="col-sm-7">@power к.с.</dd>
+        }
+    </dl>
+}
+
 <h2 class="h5">Описание</h2>
 <p style="white-space: pre-wrap">@listing.Description</p>
 

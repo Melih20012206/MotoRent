@@ -339,20 +339,25 @@ public class RentalListingsController : Controller
 
         return View(new CreateRentalListingViewModel
         {
-            Category = listing.Category,
             Make = listing.Make,
             Model = listing.Model,
+            Category = listing.Category,
             City = listing.City,
             DailyPrice = listing.DailyPrice,
-            Description = listing.Description
+            Description = listing.Description,
+            Year = listing.Year,
+            RequiredLicenseCategory = listing.RequiredLicenseCategory,
+            EngineDisplacementCc = listing.EngineDisplacementCc,
+            PowerHp = listing.PowerHp
         });
-    }
+    }    
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int id,
-        [Bind("Category,Make,Model,City,DailyPrice,Description")]
+        [Bind("Category,Make,Model,City,DailyPrice,Description," +
+      "Year,RequiredLicenseCategory,EngineDisplacementCc,PowerHp")]
         CreateRentalListingViewModel input)
     {
         var ownerId = userManager.GetUserId(User);
@@ -384,11 +389,10 @@ public class RentalListingsController : Controller
         }
 
         listing.Category = input.Category;
-        listing.Make = input.Make.Trim();
-        listing.Model = input.Model.Trim();
-        listing.City = input.City.Trim();
-        listing.DailyPrice = dailyPrice;
-        listing.Description = input.Description.Trim();
+        listing.Year = input.Year;
+        listing.RequiredLicenseCategory = input.RequiredLicenseCategory;
+        listing.EngineDisplacementCc = input.EngineDisplacementCc;
+        listing.PowerHp = input.PowerHp;
 
         await dbContext.SaveChangesAsync();
 
@@ -537,12 +541,10 @@ public class RentalListingsController : Controller
         var listing = new RentalListing
         {
             Category = input.Category,
-            Make = input.Make.Trim(),
-            Model = input.Model.Trim(),
-            City = input.City.Trim(),
-            DailyPrice = dailyPrice,
-            Description = input.Description.Trim(),
-            OwnerId = owner.Id
+            Year = input.Year,
+            RequiredLicenseCategory = input.RequiredLicenseCategory,
+            EngineDisplacementCc = input.EngineDisplacementCc,
+            PowerHp = input.PowerHp,
         };
 
         dbContext.RentalListings.Add(listing);

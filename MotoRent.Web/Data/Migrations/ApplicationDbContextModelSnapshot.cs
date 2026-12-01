@@ -271,6 +271,9 @@ namespace MotoRent.Web.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<int?>("EngineDisplacementCc")
+                        .HasColumnType("int");
+
                     b.Property<string>("Make")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -284,6 +287,15 @@ namespace MotoRent.Web.Data.Migrations
                     b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("PowerHp")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RequiredLicenseCategory")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Year")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

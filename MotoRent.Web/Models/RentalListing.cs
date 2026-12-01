@@ -9,6 +9,14 @@ public class RentalListing
 
     public MotorcycleCategory? Category { get; set; }
 
+    public int? Year { get; set; }
+
+    public DrivingLicenseCategory? RequiredLicenseCategory { get; set; }
+
+    public int? EngineDisplacementCc { get; set; }
+
+    public int? PowerHp { get; set; }
+
     [Required]
     [StringLength(60)]
     public string Make { get; set; } = string.Empty;

@@ -1,0 +1,40 @@
+﻿@model MotoRent.Web.Models.CreateRentalListingViewModel
+
+<div class="mb-3">
+    <label asp-for="Year" class="form-label"></label>
+    <select asp-for="Year" class="form-select">
+        <option value="">Избери година</option>
+        @for (var year = MotoRent.Web.Models.CreateRentalListingViewModel.MaximumYear;
+                year >= MotoRent.Web.Models.CreateRentalListingViewModel.MinimumYear;
+                year--)
+        {
+            <option value="@year">@year</option>
+        }
+    </select>
+    <span asp-validation-for="Year" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="RequiredLicenseCategory" class="form-label"></label>
+    <select asp-for="RequiredLicenseCategory"
+            asp-items="Html.GetEnumSelectList<MotoRent.Web.Models.DrivingLicenseCategory>()"
+            class="form-select">
+        <option value="">Избери категория на книжката</option>
+    </select>
+    <span asp-validation-for="RequiredLicenseCategory" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="EngineDisplacementCc" class="form-label"></label>
+    <input asp-for="EngineDisplacementCc" type="number" min="0" max="10000"
+           step="1" class="form-control" />
+    <div class="form-text">За електрически мотор въведи 0.</div>
+    <span asp-validation-for="EngineDisplacementCc" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PowerHp" class="form-label"></label>
+    <input asp-for="PowerHp" type="number" min="1" max="2000"
+           step="1" class="form-control" />
+    <span asp-validation-for="PowerHp" class="text-danger"></span>
+</div>
