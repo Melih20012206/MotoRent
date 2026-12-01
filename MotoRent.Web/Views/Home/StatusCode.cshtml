@@ -1,0 +1,12 @@
+﻿@model int
+
+@{
+    ViewData["Title"] = "Заявката не беше изпълнена";
+}
+
+<h1>Заявката не беше изпълнена</h1>
+<p>Код на грешката: @Model</p>
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+    Към началната страница
+</a>
