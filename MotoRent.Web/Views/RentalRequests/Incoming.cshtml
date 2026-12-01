@@ -3,6 +3,10 @@
 
 @{
     ViewData["Title"] = "Получени заявки";
+
+    var now = (DateTime)ViewData["LocalNow"]!;
+    var today = DateOnly.FromDateTime(now);
+    var currentTime = TimeOnly.FromDateTime(now);
 }
 
 <h1 class="my-4">@ViewData["Title"]</h1>
@@ -33,6 +37,7 @@ else
                 <tr>
                     <th scope="col">Мотор</th>
                     <th scope="col">Начална дата</th>
+                    <th scope="col">Час за вземане</th>
                     <th scope="col">Крайна дата</th>
                     <th scope="col">Статус</th>
                     <th scope="col">Действия</th>
@@ -47,8 +52,18 @@ else
                         RentalRequestStatus.Accepted => "Приета",
                         RentalRequestStatus.Rejected => "Отказана",
                         RentalRequestStatus.Cancelled => "Оттеглена",
+                        RentalRequestStatus.Completed => "Приключила",
+                        RentalRequestStatus.NoShow => "Наемателят не се яви",
                         _ => "Неизвестен статус"
                     };
+
+                    var pickupHasPassed = request.PickupTime is TimeOnly pickupTime &&
+                    (request.StartDate < today ||
+                    (request.StartDate == today && pickupTime < currentTime));
+
+                    var canAccept = request.StartDate > today ||
+                    (request.StartDate == today &&
+                    (!request.PickupTime.HasValue || request.PickupTime.Value > currentTime));
 
                     <tr>
                         <td>
@@ -59,29 +74,63 @@ else
                             </a>
                         </td>
                         <td>@request.StartDate.ToString("dd.MM.yyyy")</td>
+                        <td>@(request.PickupTime?.ToString("HH:mm") ?? "Не е указан")</td>
                         <td>@request.EndDate.ToString("dd.MM.yyyy")</td>
                         <td>@status</td>
                         <td>
                             @if (request.Status == RentalRequestStatus.Pending)
                             {
                                 <div class="d-flex flex-wrap gap-2">
-                                    <form asp-controller="RentalRequests"
-                                          asp-action="Accept"
-                                          asp-route-id="@request.Id"
-                                          method="post">
-                                        <button type="submit" class="btn btn-sm btn-success">
-                                            Приеми
-                                        </button>
-                                    </form>
+                                    @if (canAccept)
+                                    {
+                                        <form asp-action="Accept"
+                                              asp-route-id="@request.Id"
+                                              method="post">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                Приеми
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Срокът за приемане е минал.
+                                        </span>
+                                    }
 
-                                    <form asp-controller="RentalRequests"
-                                          asp-action="Reject"
+                                    <form asp-action="Reject"
                                           asp-route-id="@request.Id"
                                           method="post">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">
                                             Откажи
                                         </button>
                                     </form>
+                                </div>
+                            }
+                            else if (request.Status == RentalRequestStatus.Accepted)
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (request.EndDate < today)
+                                    {
+                                        <form asp-action="Complete"
+                                              asp-route-id="@request.Id"
+                                              method="post">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                Отбележи като приключила
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (pickupHasPassed)
+                                    {
+                                        <form asp-action="MarkNoShow"
+                                              asp-route-id="@request.Id"
+                                              method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Наемателят не се яви
+                                            </button>
+                                        </form>
+                                    }
                                 </div>
                             }
                         </td>

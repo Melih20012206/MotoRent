@@ -80,8 +80,9 @@ public class RentalRequestsController : Controller
             return Forbid();
         }
 
-        var today = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BulgariaTimeZone));
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BulgariaTimeZone);
+        var today = DateOnly.FromDateTime(now);
+        var currentTime = TimeOnly.FromDateTime(now);
 
         if (dateService.IsStartInPast(input.StartDate, today))
         {
@@ -97,9 +98,19 @@ public class RentalRequestsController : Controller
                 "Крайната дата трябва да е на или след началната.");
         }
 
+        if (input.StartDate == today &&
+       input.PickupTime is TimeOnly selectedTime &&
+       selectedTime <= currentTime)
+        {
+            ModelState.AddModelError(
+                nameof(input.PickupTime),
+                "Избери час за вземане, който още не е минал.");
+        }
+
         if (!ModelState.IsValid ||
             input.StartDate is not DateOnly startDate ||
-            input.EndDate is not DateOnly endDate)
+            input.EndDate is not DateOnly endDate ||
+            input.PickupTime is not TimeOnly pickupTime)
         {
             return ShowCreateForm(listing, input);
         }
@@ -125,6 +136,7 @@ public class RentalRequestsController : Controller
             RenterId = renterId,
             StartDate = startDate,
             EndDate = endDate,
+            PickupTime = pickupTime,
             Status = RentalRequestStatus.Pending
         });
 
@@ -151,6 +163,9 @@ public class RentalRequestsController : Controller
             .Where(request => request.RentalListing.OwnerId == ownerId)
             .OrderByDescending(request => request.Id)
             .ToListAsync();
+
+        ViewData["LocalNow"] =
+            TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BulgariaTimeZone);
 
         return View(requests);
     }
@@ -243,10 +258,18 @@ public class RentalRequestsController : Controller
         {
             if (newStatus == RentalRequestStatus.Accepted)
             {
+                var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BulgariaTimeZone);
+                var today = DateOnly.FromDateTime(now);
+                var currentTime = TimeOnly.FromDateTime(now);
+
                 await using var transaction = await dbContext.Database
                     .BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
                 updatedCount = await pendingRequest
+                        .Where(request =>
+                        request.StartDate > today ||
+                        (request.StartDate == today &&
+                        (!request.PickupTime.HasValue || request.PickupTime.Value > currentTime)))
                     .Where(request => !dbContext.RentalRequests.Any(other =>
                         other.RentalListingId == request.RentalListingId &&
                         other.Status == RentalRequestStatus.Accepted &&
@@ -272,7 +295,7 @@ public class RentalRequestsController : Controller
         if (updatedCount == 0)
         {
             TempData["ErrorMessage"] = newStatus == RentalRequestStatus.Accepted
-                ? "Заявката вече не чака отговор, не е за твоя обява или датите са заети."
+                ? "Заявката вече не чака отговор, не е за твоя обява, датите са заети или срокът за приемане е минал."
                 : "Заявката вече не чака отговор или не е за твоя обява.";
         }
         else
@@ -280,6 +303,65 @@ public class RentalRequestsController : Controller
             TempData["SuccessMessage"] = newStatus == RentalRequestStatus.Accepted
                 ? "Заявката е приета."
                 : "Заявката е отказана.";
+        }
+
+        return RedirectToAction(nameof(Incoming));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> Complete(int id)
+    {
+        return CloseAcceptedRequestAsync(id, RentalRequestStatus.Completed);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> MarkNoShow(int id)
+    {
+        return CloseAcceptedRequestAsync(id, RentalRequestStatus.NoShow);
+    }
+
+    private async Task<IActionResult> CloseAcceptedRequestAsync(
+        int id,
+        RentalRequestStatus newStatus)
+    {
+        var ownerId = userManager.GetUserId(User);
+
+        if (ownerId is null)
+        {
+            return Forbid();
+        }
+
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BulgariaTimeZone);
+        var today = DateOnly.FromDateTime(now);
+        var currentTime = TimeOnly.FromDateTime(now);
+
+        var acceptedRequest = dbContext.RentalRequests.Where(request =>
+            request.Id == id &&
+            request.RentalListing.OwnerId == ownerId &&
+            request.Status == RentalRequestStatus.Accepted);
+
+        var eligibleRequest = newStatus == RentalRequestStatus.Completed
+            ? acceptedRequest.Where(request => request.EndDate < today)
+            : acceptedRequest.Where(request =>
+                request.PickupTime.HasValue &&
+                (request.StartDate < today ||
+                 (request.StartDate == today && request.PickupTime.Value < currentTime)));
+
+        var updatedCount = await eligibleRequest.ExecuteUpdateAsync(setters =>
+            setters.SetProperty(request => request.Status, newStatus));
+
+        if (updatedCount == 0)
+        {
+            TempData["ErrorMessage"] =
+                "Заявката вече е обработена или действието още не е достъпно.";
+        }
+        else
+        {
+            TempData["SuccessMessage"] = newStatus == RentalRequestStatus.Completed
+                ? "Наемът е отбелязан като приключил."
+                : "Неявяването е отбелязано. Датите са освободени.";
         }
 
         return RedirectToAction(nameof(Incoming));

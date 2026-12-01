@@ -13,4 +13,9 @@ public class CreateRentalRequestViewModel
     [DataType(DataType.Date)]
     [Display(Name = "Крайна дата")]
     public DateOnly? EndDate { get; set; }
+
+    [Required(ErrorMessage = "Избери час за вземане.")]
+    [DataType(DataType.Time)]
+    [Display(Name = "Час за вземане")]
+    public TimeOnly? PickupTime { get; set; }
 }

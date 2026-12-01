@@ -24,6 +24,20 @@
     </div>
 
     <div class="mb-3">
+        <label asp-for="PickupTime" class="form-label"></label>
+        <input asp-for="PickupTime"
+               asp-format="{0:HH:mm}"
+               type="time"
+               step="60"
+               class="form-control"
+               aria-describedby="pickup-time-help" />
+        <div id="pickup-time-help" class="form-text">
+            Посочи часа в българско местно време.
+        </div>
+        <span asp-validation-for="PickupTime" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
         <label asp-for="EndDate" class="form-label"></label>
         <input asp-for="EndDate" type="date" class="form-control" />
         <span asp-validation-for="EndDate" class="text-danger"></span>

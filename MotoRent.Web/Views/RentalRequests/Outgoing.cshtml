@@ -33,6 +33,7 @@ else
                 <tr>
                     <th scope="col">Мотор</th>
                     <th scope="col">Начална дата</th>
+                    <th scope="col">Час за вземане</th>
                     <th scope="col">Крайна дата</th>
                     <th scope="col">Статус</th>
                     <th scope="col">Действия</th>
@@ -47,6 +48,8 @@ else
                         RentalRequestStatus.Accepted => "Приета",
                         RentalRequestStatus.Rejected => "Отказана",
                         RentalRequestStatus.Cancelled => "Оттеглена",
+                        RentalRequestStatus.Completed => "Приключила",
+                        RentalRequestStatus.NoShow => "Наемателят не се яви",
                         _ => "Неизвестен статус"
                     };
 
@@ -59,6 +62,7 @@ else
                             </a>
                         </td>
                         <td>@request.StartDate.ToString("dd.MM.yyyy")</td>
+                        <td>@(request.PickupTime?.ToString("HH:mm") ?? "Не е указан")</td>
                         <td>@request.EndDate.ToString("dd.MM.yyyy")</td>
                         <td>@status</td>
                         <td>

@@ -404,6 +404,9 @@ namespace MotoRent.Web.Data.Migrations
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
 
+                    b.Property<TimeOnly?>("PickupTime")
+                        .HasColumnType("time");
+
                     b.Property<int>("RentalListingId")
                         .HasColumnType("int");
 
