@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MotoRent.Web.Data;
 using MotoRent.Web.Models;
+using MotoRent.Web.Services;
 
 namespace MotoRent.Web.Controllers;
 
@@ -18,13 +19,16 @@ public class RentalListingsController : Controller
 
     private readonly ApplicationDbContext dbContext;
     private readonly UserManager<IdentityUser> userManager;
+    private readonly RentalAvailabilityService availabilityService;
 
     public RentalListingsController(
         ApplicationDbContext dbContext,
-        UserManager<IdentityUser> userManager)
+        UserManager<IdentityUser> userManager,
+        RentalAvailabilityService availabilityService)
     {
         this.dbContext = dbContext;
         this.userManager = userManager;
+        this.availabilityService = availabilityService;
     }
 
     [HttpGet]
@@ -132,16 +136,10 @@ public class RentalListingsController : Controller
             .Select(request => new { request.StartDate, request.EndDate })
             .ToListAsync();
 
-        var availability = new List<RentalAvailabilityDay>(numberOfDays);
-
-        for (var offset = 0; offset < numberOfDays; offset++)
-        {
-            var date = today.AddDays(offset);
-            var isBooked = bookings.Any(booking =>
-                booking.StartDate <= date && booking.EndDate >= date);
-
-            availability.Add(new RentalAvailabilityDay(date, isBooked));
-        }
+        var availability = availabilityService.GetAvailability(
+                today,
+                numberOfDays,
+                bookings.Select(booking => (booking.StartDate, booking.EndDate)).ToArray());
 
         var userId = userManager.GetUserId(User);
 
