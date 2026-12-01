@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MotoRent.Web.Data;
 using MotoRent.Web.Models;
+using MotoRent.Web.Services;
 
 namespace MotoRent.Web.Controllers;
 
@@ -15,13 +16,16 @@ public class RentalRequestsController : Controller
 
     private readonly ApplicationDbContext dbContext;
     private readonly UserManager<IdentityUser> userManager;
+    private readonly RentalRequestDateService dateService;
 
     public RentalRequestsController(
         ApplicationDbContext dbContext,
-        UserManager<IdentityUser> userManager)
+        UserManager<IdentityUser> userManager,
+        RentalRequestDateService dateService)
     {
         this.dbContext = dbContext;
         this.userManager = userManager;
+        this.dateService = dateService;
     }
 
     [HttpGet]
@@ -79,16 +83,14 @@ public class RentalRequestsController : Controller
         var today = DateOnly.FromDateTime(
             TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BulgariaTimeZone));
 
-        if (input.StartDate is DateOnly selectedStart && selectedStart < today)
+        if (dateService.IsStartInPast(input.StartDate, today))
         {
             ModelState.AddModelError(
                 nameof(input.StartDate),
                 "Началната дата трябва да е днес или по-късно.");
         }
 
-        if (input.StartDate is DateOnly start &&
-            input.EndDate is DateOnly end &&
-            end < start)
+        if (dateService.IsEndBeforeStart(input.StartDate, input.EndDate))
         {
             ModelState.AddModelError(
                 nameof(input.EndDate),

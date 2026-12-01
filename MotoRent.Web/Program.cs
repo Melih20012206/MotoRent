@@ -23,6 +23,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<RentalAvailabilityService>();
+builder.Services.AddScoped<RentalRequestDateService>();
 
 var app = builder.Build();
 
