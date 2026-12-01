@@ -85,3 +85,41 @@ else
         }
     </div>
 }
+
+@{
+    var currentPage = (int)(ViewData["Page"] ?? 1);
+    var totalPages = (int)(ViewData["TotalPages"] ?? 1);
+    var categoryRouteValue = category.HasValue ? selectedCategoryValue : null;
+}
+
+@if (totalPages > 1)
+{
+    <nav class="mt-4 d-flex align-items-center gap-3"
+         aria-label="Страници на обявите">
+        @if (currentPage > 1)
+        {
+            <a asp-action="Index"
+               asp-route-page="@(currentPage - 1)"
+               asp-route-search="@search"
+               asp-route-sort="@sort"
+               asp-route-category="@categoryRouteValue"
+               class="btn btn-outline-primary">
+                Предишна
+            </a>
+        }
+
+        <span>Страница @currentPage от @totalPages</span>
+
+        @if (currentPage < totalPages)
+        {
+            <a asp-action="Index"
+               asp-route-page="@(currentPage + 1)"
+               asp-route-search="@search"
+               asp-route-sort="@sort"
+               asp-route-category="@categoryRouteValue"
+               class="btn btn-outline-primary">
+                Следваща
+            </a>
+        }
+    </nav>
+}

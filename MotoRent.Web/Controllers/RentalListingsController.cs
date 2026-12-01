@@ -32,8 +32,11 @@ public class RentalListingsController : Controller
     public async Task<IActionResult> Index(
         string? search,
         string? sort,
-        MotorcycleCategory? category)
+        MotorcycleCategory? category,
+        int page = 1)
     {
+        const int pageSize = 9;
+
         var query = dbContext.RentalListings.AsNoTracking();
         var term = search?.Trim();
 
@@ -70,10 +73,18 @@ public class RentalListingsController : Controller
             _ => query.OrderByDescending(listing => listing.Id)
         };
 
+        var totalListings = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalListings / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
         ViewData["Search"] = term;
         ViewData["Sort"] = selectedSort;
+        ViewData["Page"] = page;
+        ViewData["TotalPages"] = totalPages;
 
         var listings = await orderedQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(listing => new RentalListingCardViewModel
             {
                 Id = listing.Id,
