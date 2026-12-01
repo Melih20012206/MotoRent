@@ -9,6 +9,10 @@ public class ApplicationDbContext : IdentityDbContext
 {
     public const string DateOfBirthProperty = "DateOfBirth";
 
+    public const string FirstNameProperty = "FirstName";
+
+    public const string LastNameProperty = "LastName";
+
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -32,6 +36,14 @@ public class ApplicationDbContext : IdentityDbContext
             .Property<DateOnly?>(DateOfBirthProperty)
             .HasColumnType("date")
             .IsConcurrencyToken();
+
+        builder.Entity<IdentityUser>()
+            .Property<string?>(FirstNameProperty)
+            .HasMaxLength(60);
+
+        builder.Entity<IdentityUser>()
+            .Property<string?>(LastNameProperty)
+            .HasMaxLength(60);
 
         builder.Entity<RentalCategory>(category =>
         {

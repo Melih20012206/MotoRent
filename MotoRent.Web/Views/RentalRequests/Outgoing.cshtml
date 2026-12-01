@@ -1,5 +1,5 @@
 ﻿@using MotoRent.Web.Models
-@model IReadOnlyList<RentalRequest>
+@model IReadOnlyList<RentalRequestListItemViewModel>
 
 @{
     ViewData["Title"] = "Изпратени заявки";
@@ -36,6 +36,7 @@ else
                     <th scope="col">Час за вземане</th>
                     <th scope="col">Крайна дата</th>
                     <th scope="col">Статус</th>
+                    <th scope="col">Телефон на собственика</th>
                     <th scope="col">Действия</th>
                 </tr>
             </thead>
@@ -58,13 +59,25 @@ else
                             <a asp-controller="RentalListings"
                                asp-action="Details"
                                asp-route-id="@request.RentalListingId">
-                                @request.RentalListing.Make @request.RentalListing.Model
+                                @request.Make @request.Model
                             </a>
                         </td>
                         <td>@request.StartDate.ToString("dd.MM.yyyy")</td>
                         <td>@(request.PickupTime?.ToString("HH:mm") ?? "Не е указан")</td>
                         <td>@request.EndDate.ToString("dd.MM.yyyy")</td>
                         <td>@status</td>
+                        <td>
+                            @if (request.Status == RentalRequestStatus.Accepted)
+                            {
+                                @(string.IsNullOrWhiteSpace(request.ContactPhoneNumber)
+                                                    ? "Не е указан"
+                                                    : request.ContactPhoneNumber)
+                                        }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
                         <td>
                             @if (request.Status == RentalRequestStatus.Pending)
                             {

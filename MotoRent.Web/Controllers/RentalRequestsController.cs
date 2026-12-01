@@ -148,6 +148,7 @@ public class RentalRequestsController : Controller
     }
 
     [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Incoming()
     {
         var ownerId = userManager.GetUserId(User);
@@ -159,9 +160,22 @@ public class RentalRequestsController : Controller
 
         var requests = await dbContext.RentalRequests
             .AsNoTracking()
-            .Include(request => request.RentalListing)
             .Where(request => request.RentalListing.OwnerId == ownerId)
             .OrderByDescending(request => request.Id)
+            .Select(request => new RentalRequestListItemViewModel
+            {
+                Id = request.Id,
+                RentalListingId = request.RentalListingId,
+                Make = request.RentalListing.Make,
+                Model = request.RentalListing.Model,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                PickupTime = request.PickupTime,
+                Status = request.Status,
+                ContactPhoneNumber = request.Status == RentalRequestStatus.Accepted
+                    ? request.Renter.PhoneNumber
+                    : null
+            })
             .ToListAsync();
 
         ViewData["LocalNow"] =
@@ -171,6 +185,7 @@ public class RentalRequestsController : Controller
     }
 
     [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Outgoing()
     {
         var renterId = userManager.GetUserId(User);
@@ -182,9 +197,22 @@ public class RentalRequestsController : Controller
 
         var requests = await dbContext.RentalRequests
             .AsNoTracking()
-            .Include(request => request.RentalListing)
             .Where(request => request.RenterId == renterId)
             .OrderByDescending(request => request.Id)
+            .Select(request => new RentalRequestListItemViewModel
+            {
+                Id = request.Id,
+                RentalListingId = request.RentalListingId,
+                Make = request.RentalListing.Make,
+                Model = request.RentalListing.Model,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                PickupTime = request.PickupTime,
+                Status = request.Status,
+                ContactPhoneNumber = request.Status == RentalRequestStatus.Accepted
+                    ? request.RentalListing.Owner.PhoneNumber
+                    : null
+            })
             .ToListAsync();
 
         return View(requests);

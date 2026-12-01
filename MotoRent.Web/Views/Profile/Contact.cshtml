@@ -1,0 +1,65 @@
+﻿@model MotoRent.Web.Models.EditContactPhoneViewModel
+
+@{
+    ViewData["Title"] = "Редакция на профила";
+    var email = ViewData["Email"] as string ?? "Не е указан";
+    var dateOfBirth = ViewData["DateOfBirth"] as string ?? "Не е указана";
+}
+
+<h1 class="my-4">@ViewData["Title"]</h1>
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Имейл</dt>
+    <dd class="col-sm-9">@email</dd>
+
+    <dt class="col-sm-3">Дата на раждане</dt>
+    <dd class="col-sm-9">@dateOfBirth</dd>
+</dl>
+
+<form asp-controller="Profile" asp-action="Contact" method="post" class="col-lg-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName"
+               autocomplete="given-name"
+               maxlength="60"
+               class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName"
+               autocomplete="family-name"
+               maxlength="60"
+               class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber"
+               type="tel"
+               autocomplete="tel"
+               maxlength="16"
+               class="form-control"
+               aria-describedby="phone-help" />
+        <div id="phone-help" class="form-text">
+            Въведи номера без интервали. Той се вижда само от другата страна
+            по заявка със статус „Приета“. Остави полето празно, за да го премахнеш.
+        </div>
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Запази профила</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
