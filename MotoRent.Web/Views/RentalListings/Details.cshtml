@@ -7,8 +7,9 @@
     var isOwner = UserManager.GetUserId(User) == listing.OwnerId;
     var canManagePhotos = isOwner || ViewData["CanModeratePhotos"] is true;
     var isFavorite = ViewData["IsFavorite"] is true;
+    var motorcycleName = $"{listing.Make} {listing.Model}";
 
-    ViewData["Title"] = $"{listing.Make} {listing.Model}";
+    ViewData["Title"] = motorcycleName;
 
     var categoryName = listing.Category is { } category
         ? Html.GetEnumSelectList<MotorcycleCategory>()
@@ -16,21 +17,41 @@
         : null;
 }
 
-<h1 class="my-4">@ViewData["Title"]</h1>
-
 @if (TempData["SuccessMessage"] is string message)
 {
-    <div class="alert alert-success" role="status">@message</div>
+    <div class="alert alert-success mt-3" role="status">@message</div>
 }
 
 @if (TempData["ErrorMessage"] is string errorMessage)
 {
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
+    <div class="alert alert-danger mt-3" role="alert">@errorMessage</div>
 }
 
-<p class="text-muted">@listing.City</p>
-<p>Категория: @(categoryName ?? "Без категория")</p>
-<p class="fw-bold">@listing.DailyPrice.ToString("0.00") € / ден</p>
+<section class="moto-details-header" aria-labelledby="listing-title">
+    <div>
+        <h1 id="listing-title">@motorcycleName</h1>
+        <p class="moto-details-location">
+            @listing.City · @(categoryName ?? "Без категория")
+        </p>
+    </div>
+
+    <div class="moto-details-booking">
+        <p class="moto-details-price">
+            <strong>@listing.DailyPrice.ToString("0.00") €</strong>
+            <span>/ ден</span>
+        </p>
+
+        @if (!isOwner)
+        {
+            <a asp-controller="RentalRequests"
+               asp-action="Create"
+               asp-route-id="@listing.Id"
+               class="btn btn-primary">
+                Заяви наем
+            </a>
+        }
+    </div>
+</section>
 
 @if (listing.Year.HasValue ||
      listing.RequiredLicenseCategory.HasValue ||
@@ -77,7 +98,7 @@
             {
                 <div class="col-12 col-sm-6 col-lg-4">
                     <img src="@Url.Action("Image", "RentalListings", new { id = imageId })"
-                         alt="@($"{listing.Make} {listing.Model}")"
+                         alt="@motorcycleName"
                          class="img-fluid rounded"
                          loading="lazy" />
 
@@ -124,12 +145,14 @@
                 <label for="photo" class="form-label">
                     Добави снимка (JPG или PNG, до 5 MB)
                 </label>
+
                 <input id="photo"
                        name="photo"
                        type="file"
                        accept="image/jpeg,image/png"
                        class="form-control"
                        required />
+
                 <button type="submit" class="btn btn-outline-primary mt-2">
                     Качи снимката
                 </button>
@@ -150,6 +173,7 @@
                           class="d-block fw-semibold">
                         @day.Date.ToString("dd.MM.yyyy")
                     </time>
+
                     <span class="badge @(day.IsBooked ? "bg-danger" : "bg-success")">
                         @(day.IsBooked ? "Зает" : "Свободен")
                     </span>
@@ -158,14 +182,6 @@
         }
     </ul>
 </section>
-
-@if (!isOwner)
-{
-    <a asp-controller="RentalRequests"
-       asp-action="Create"
-       asp-route-id="@listing.Id"
-       class="btn btn-primary">Заяви наем</a>
-}
 
 @if (User.Identity?.IsAuthenticated == true)
 {
@@ -185,5 +201,7 @@ else
     <a asp-area="Identity"
        asp-page="/Account/Login"
        asp-route-returnUrl="@Url.Action("Details", "RentalListings", new { id = listing.Id })"
-       class="btn btn-outline-danger">♡ Добави в любими</a>
+       class="btn btn-outline-danger">
+        ♡ Добави в любими
+    </a>
 }

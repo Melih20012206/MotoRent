@@ -464,3 +464,62 @@ body {
         flex: 1;
     }
 }
+
+.moto-details-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-block: 0.75rem 1.5rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--moto-line);
+    border-radius: 1rem;
+    background: var(--moto-surface);
+}
+
+    .moto-details-header h1 {
+        margin: 0 0 0.375rem;
+        font-size: clamp(2rem, 5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+    }
+
+.moto-details-location {
+    margin: 0;
+    color: var(--moto-muted);
+}
+
+.moto-details-booking {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.moto-details-price {
+    margin: 0;
+    color: var(--moto-muted);
+}
+
+    .moto-details-price strong {
+        color: var(--moto-ink);
+        font-size: 1.625rem;
+    }
+
+.moto-details-booking .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+    .moto-details-booking {
+        align-items: stretch;
+        flex-direction: column;
+        width: 100%;
+    }
+}
