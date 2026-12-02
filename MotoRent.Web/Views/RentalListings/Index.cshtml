@@ -10,9 +10,18 @@
     var selectedCategoryValue = category.HasValue
         ? ((int)category.Value).ToString()
         : "";
+
+    var currentPage = (int)(ViewData["Page"] ?? 1);
+    var totalPages = (int)(ViewData["TotalPages"] ?? 1);
+    var categoryRouteValue = category.HasValue ? selectedCategoryValue : null;
 }
 
 <h1 class="my-4">@ViewData["Title"]</h1>
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
 
 @if (User.Identity?.IsAuthenticated == true)
 {
@@ -34,6 +43,7 @@
             <label for="category" class="form-label">Категория</label>
             <select id="category" name="category" class="form-select">
                 <option value="">Всички категории</option>
+
                 @foreach (var item in categories)
                 {
                     <option value="@item.Value"
@@ -84,12 +94,6 @@ else
             </div>
         }
     </div>
-}
-
-@{
-    var currentPage = (int)(ViewData["Page"] ?? 1);
-    var totalPages = (int)(ViewData["TotalPages"] ?? 1);
-    var categoryRouteValue = category.HasValue ? selectedCategoryValue : null;
 }
 
 @if (totalPages > 1)

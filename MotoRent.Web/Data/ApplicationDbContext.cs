@@ -13,6 +13,8 @@ public class ApplicationDbContext : IdentityDbContext
 
     public const string LastNameProperty = "LastName";
 
+    public const string PublishingBlockedProperty = "IsPublishingBlocked";
+
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -31,6 +33,10 @@ public class ApplicationDbContext : IdentityDbContext
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<IdentityUser>()
+            .Property<bool>(PublishingBlockedProperty)
+            .HasDefaultValue(false);
 
         builder.Entity<IdentityUser>()
             .Property<DateOnly?>(DateOfBirthProperty)

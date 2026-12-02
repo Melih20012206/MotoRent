@@ -1,13 +1,24 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
+        var currentUser = await UserManager.GetUserAsync(User);
+        var isModerator = currentUser is not null &&
+        await UserManager.IsInRoleAsync(currentUser, "Moderator");
+
         <li class="nav-item">
-            <a class="nav-link text-dark"
+            <a class="nav-link text-dark d-flex align-items-center gap-2"
                asp-area="Identity"
-               asp-page="/Account/Manage/Index">Профил</a>
+               asp-page="/Account/Manage/Index">
+                Профил
+                @if (isModerator)
+                {
+                    <span class="badge bg-primary">Модератор</span>
+                }
+            </a>
         </li>
 
         <li class="nav-item">

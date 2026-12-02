@@ -1,0 +1,75 @@
+﻿@model IReadOnlyList<MotoRent.Web.Models.AdminUserRowViewModel>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Управление на профили";
+}
+
+<h1 class="my-4">@ViewData["Title"]</h1>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Профил</th>
+                <th scope="col">Роля</th>
+                <th scope="col">Публикуване</th>
+                <th scope="col">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@(user.Email ?? user.UserName ?? user.Id)</td>
+                    <td>
+                        @(user.IsAdministrator ? "Администратор" :
+                                            user.IsModerator ? "Модератор" : "Потребител")
+                </td>
+                <td>@(user.IsPublishingBlocked ? "Блокирано" : "Разрешено")</td>
+                <td>
+                    @if (!user.IsAdministrator)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                <form asp-action="SetPublishingBlocked" method="post">
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit"
+                                            name="blocked"
+                                            value="@(user.IsPublishingBlocked ? "false" : "true")"
+                                            class="btn btn-sm btn-outline-secondary">
+                                        @(user.IsPublishingBlocked
+                                                                        ? "Разреши публикуването"
+                                                                        : "Блокирай публикуването")
+                                                                                               </button>
+                                                                                           </form>
+
+                                <form asp-action="SetModerator" method="post">
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit"
+                                            name="enabled"
+                                            value="@(user.IsModerator ? "false" : "true")"
+                                            class="btn btn-sm btn-outline-primary">
+                                        @(user.IsModerator
+                                                                        ? "Отнеми ролята"
+                                                                        : "Направи модератор")
+                            </button>
+                        </form>
+                    </div>
+                                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

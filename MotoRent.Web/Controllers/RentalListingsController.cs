@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using MotoRent.Web.Data;
 using MotoRent.Web.Models;
@@ -13,6 +15,9 @@ public class RentalListingsController : Controller
 {
     private const int MinimumPublisherAge = 18;
     private const int MaxImageBytes = 5 * 1024 * 1024;
+
+    private const string PublishingBlockedMessage =
+        "Публикуването на нови обяви за профила ти е блокирано.";
 
     private static readonly TimeZoneInfo BulgariaTimeZone =
         TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
@@ -137,11 +142,14 @@ public class RentalListingsController : Controller
             .ToListAsync();
 
         var availability = availabilityService.GetAvailability(
-                today,
-                numberOfDays,
-                bookings.Select(booking => (booking.StartDate, booking.EndDate)).ToArray());
+            today,
+            numberOfDays,
+            bookings.Select(booking => (booking.StartDate, booking.EndDate)).ToArray());
 
         var userId = userManager.GetUserId(User);
+
+        ViewData["CanModeratePhotos"] = userId is not null &&
+            await CanModeratePhotosAsync(userId);
 
         ViewData["IsFavorite"] = userId is not null &&
             await dbContext.FavoriteListings.AnyAsync(favorite =>
@@ -243,17 +251,19 @@ public class RentalListingsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetCoverImage(int id, int imageId)
     {
-        var ownerId = userManager.GetUserId(User);
+        var userId = userManager.GetUserId(User);
 
-        if (ownerId is null)
+        if (userId is null)
         {
             return Forbid();
         }
 
+        var canModeratePhotos = await CanModeratePhotosAsync(userId);
+
         var updatedCount = await dbContext.RentalListings
             .Where(listing =>
                 listing.Id == id &&
-                listing.OwnerId == ownerId &&
+                (listing.OwnerId == userId || canModeratePhotos) &&
                 dbContext.RentalListingImages.Any(image =>
                     image.Id == imageId && image.RentalListingId == listing.Id))
             .ExecuteUpdateAsync(update =>
@@ -272,18 +282,20 @@ public class RentalListingsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveImage(int id, int imageId)
     {
-        var ownerId = userManager.GetUserId(User);
+        var userId = userManager.GetUserId(User);
 
-        if (ownerId is null)
+        if (userId is null)
         {
             return Forbid();
         }
+
+        var canModeratePhotos = await CanModeratePhotosAsync(userId);
 
         var deletedCount = await dbContext.RentalListingImages
             .Where(image =>
                 image.Id == imageId &&
                 image.RentalListingId == id &&
-                image.RentalListing.OwnerId == ownerId)
+                (image.RentalListing.OwnerId == userId || canModeratePhotos))
             .ExecuteDeleteAsync();
 
         if (deletedCount == 0)
@@ -348,14 +360,14 @@ public class RentalListingsController : Controller
             EngineDisplacementCc = listing.EngineDisplacementCc,
             PowerHp = listing.PowerHp
         });
-    }    
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int id,
         [Bind("Category,Make,Model,City,DailyPrice,Description," +
-      "Year,RequiredLicenseCategory,EngineDisplacementCc,PowerHp")]
+              "Year,RequiredLicenseCategory,EngineDisplacementCc,PowerHp")]
         CreateRentalListingViewModel input)
     {
         var ownerId = userManager.GetUserId(User);
@@ -386,6 +398,11 @@ public class RentalListingsController : Controller
             return View(input);
         }
 
+        listing.Make = input.Make.Trim();
+        listing.Model = input.Model.Trim();
+        listing.City = input.City.Trim();
+        listing.DailyPrice = dailyPrice;
+        listing.Description = input.Description.Trim();
         listing.Category = input.Category;
         listing.Year = input.Year;
         listing.RequiredLicenseCategory = input.RequiredLicenseCategory;
@@ -467,7 +484,16 @@ public class RentalListingsController : Controller
             return Forbid();
         }
 
-        ViewData["NeedsDateOfBirth"] = dbContext.Entry(owner)
+        var ownerEntry = dbContext.Entry(owner);
+
+        if (ownerEntry.Property<bool>(ApplicationDbContext.PublishingBlockedProperty)
+            .CurrentValue)
+        {
+            TempData["ErrorMessage"] = PublishingBlockedMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        ViewData["NeedsDateOfBirth"] = ownerEntry
             .Property<DateOnly?>(ApplicationDbContext.DateOfBirthProperty)
             .CurrentValue is null;
 
@@ -485,7 +511,16 @@ public class RentalListingsController : Controller
             return Forbid();
         }
 
-        var storedDate = dbContext.Entry(owner)
+        var ownerEntry = dbContext.Entry(owner);
+
+        if (ownerEntry.Property<bool>(ApplicationDbContext.PublishingBlockedProperty)
+            .CurrentValue)
+        {
+            TempData["ErrorMessage"] = PublishingBlockedMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        var storedDate = ownerEntry
             .Property<DateOnly?>(ApplicationDbContext.DateOfBirthProperty);
         var needsDateOfBirth = storedDate.CurrentValue is null;
         ViewData["NeedsDateOfBirth"] = needsDateOfBirth;
@@ -502,7 +537,7 @@ public class RentalListingsController : Controller
         if (dateOfBirth is null)
         {
             if (ModelState.GetFieldValidationState(nameof(input.DateOfBirth)) !=
-                Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid)
+                ModelValidationState.Invalid)
             {
                 ModelState.AddModelError(
                     nameof(input.DateOfBirth),
@@ -531,6 +566,19 @@ public class RentalListingsController : Controller
             return View(input);
         }
 
+        await using var transaction = await dbContext.Database
+            .BeginTransactionAsync(IsolationLevel.RepeatableRead);
+
+        var canPublish = await dbContext.Users.AnyAsync(user =>
+            user.Id == owner.Id &&
+            !EF.Property<bool>(user, ApplicationDbContext.PublishingBlockedProperty));
+
+        if (!canPublish)
+        {
+            TempData["ErrorMessage"] = PublishingBlockedMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
         if (needsDateOfBirth)
         {
             storedDate.CurrentValue = dateOfBirth;
@@ -538,11 +586,17 @@ public class RentalListingsController : Controller
 
         var listing = new RentalListing
         {
+            OwnerId = owner.Id,
+            Make = input.Make.Trim(),
+            Model = input.Model.Trim(),
+            City = input.City.Trim(),
+            DailyPrice = dailyPrice,
+            Description = input.Description.Trim(),
             Category = input.Category,
             Year = input.Year,
             RequiredLicenseCategory = input.RequiredLicenseCategory,
             EngineDisplacementCc = input.EngineDisplacementCc,
-            PowerHp = input.PowerHp,
+            PowerHp = input.PowerHp
         };
 
         dbContext.RentalListings.Add(listing);
@@ -550,6 +604,7 @@ public class RentalListingsController : Controller
         try
         {
             await dbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
         catch (DbUpdateConcurrencyException) when (needsDateOfBirth)
         {
@@ -562,6 +617,18 @@ public class RentalListingsController : Controller
 
         TempData["SuccessMessage"] = "Обявата е публикувана успешно.";
         return RedirectToAction(nameof(Create));
+    }
+
+    private Task<bool> CanModeratePhotosAsync(string userId)
+    {
+        return (
+            from membership in dbContext.UserRoles
+            join role in dbContext.Roles on membership.RoleId equals role.Id
+            where membership.UserId == userId &&
+                  (role.NormalizedName == "MODERATOR" ||
+                   role.NormalizedName == "ADMINISTRATOR")
+            select membership.UserId
+        ).AnyAsync();
     }
 
     private static string? GetImageContentType(byte[] content)

@@ -5,6 +5,7 @@
 @{
     var listing = Model.Listing;
     var isOwner = UserManager.GetUserId(User) == listing.OwnerId;
+    var canManagePhotos = isOwner || ViewData["CanModeratePhotos"] is true;
     var isFavorite = ViewData["IsFavorite"] is true;
 
     ViewData["Title"] = $"{listing.Make} {listing.Model}";
@@ -80,7 +81,7 @@
                          class="img-fluid rounded"
                          loading="lazy" />
 
-                    @if (isOwner)
+                    @if (canManagePhotos)
                     {
                         <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                             @if (imageId == Model.ImageIds[0])

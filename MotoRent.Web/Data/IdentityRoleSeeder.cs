@@ -6,7 +6,7 @@ public static class IdentityRoleSeeder
 {
     public static async Task SeedAsync(RoleManager<IdentityRole> roleManager)
     {
-        foreach (var roleName in new[] { "User", "Administrator" })
+        foreach (var roleName in new[] { "User", "Administrator", "Moderator" })
         {
             if (await roleManager.RoleExistsAsync(roleName))
             {
