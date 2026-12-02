@@ -1,8 +1,92 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Мотори под наем";
+    var categories = Html.GetEnumSelectList<MotorcycleCategory>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="moto-home">
+    <section class="moto-hero" aria-labelledby="moto-home-title">
+        <h1 id="moto-home-title">Намери мотор под наем</h1>
+        <p>Потърси по марка, модел или град и виж свободните дати в обявата.</p>
+
+        <form asp-area=""
+              asp-controller="RentalListings"
+              asp-action="Index"
+              method="get"
+              class="moto-search">
+            <div class="moto-search-field moto-autocomplete">
+                <label for="home-search">Марка, модел или град</label>
+
+                <input id="home-search"
+                       name="search"
+                       type="search"
+                       class="form-control"
+                       placeholder="Например BMW, CBR или Разград"
+                       maxlength="80"
+                       autocomplete="off"
+                       aria-controls="home-search-suggestions"
+                       data-suggestions-url="@Url.Action("SearchSuggestions", "RentalListings")" />
+
+                <ul id="home-search-suggestions"
+                    class="moto-suggestions"
+                    aria-label="Предложения за търсене"
+                    hidden></ul>
+            </div>
+
+            <div class="moto-search-field">
+                <label for="home-category">Категория</label>
+
+                <select id="home-category" name="category" class="form-select">
+                    <option value="">Всички категории</option>
+
+                    @foreach (var category in categories)
+                    {
+                        <option value="@category.Value">@category.Text</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn moto-primary-button">Търси мотори</button>
+        </form>
+
+        <a asp-area=""
+           asp-controller="RentalListings"
+           asp-action="Index"
+           class="moto-all-listings">
+            Разгледай всички обяви <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    <section class="moto-categories" aria-labelledby="moto-categories-title">
+        <h2 id="moto-categories-title">Разгледай по категория</h2>
+
+        <ul class="moto-category-list">
+            @foreach (var category in categories)
+            {
+                <li>
+                    <a asp-area=""
+                       asp-controller="RentalListings"
+                       asp-action="Index"
+                       asp-route-category="@category.Value"
+                       class="moto-category-link">
+                        <span>@category.Text</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="moto-owner" aria-labelledby="moto-owner-title">
+        <div>
+            <h2 id="moto-owner-title">Имаш мотор за отдаване?</h2>
+            <p>Добави обява с цена и снимки и получавай заявки за наем.</p>
+        </div>
+
+        <a asp-area=""
+           asp-controller="RentalListings"
+           asp-action="Create"
+           class="btn btn-outline-dark">
+            Публикувай мотор
+        </a>
+    </section>
 </div>

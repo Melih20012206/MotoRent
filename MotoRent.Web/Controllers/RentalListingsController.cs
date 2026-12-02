@@ -54,6 +54,7 @@ public class RentalListingsController : Controller
             query = query.Where(listing =>
                 listing.Make.Contains(term) ||
                 listing.Model.Contains(term) ||
+                (listing.Make + " " + listing.Model).Contains(term) ||
                 listing.City.Contains(term));
         }
 
@@ -333,6 +334,41 @@ public class RentalListingsController : Controller
             .ToListAsync();
 
         return View(listings);
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> SearchSuggestions(
+    string? term,
+    CancellationToken cancellationToken)
+    {
+        var prefix = term?.Trim();
+
+        if (string.IsNullOrEmpty(prefix) || prefix.Length > 80)
+        {
+            return Json(Array.Empty<string>());
+        }
+
+        var listings = dbContext.RentalListings.AsNoTracking();
+
+        var motorcycles = listings
+            .Where(listing =>
+                listing.Make.StartsWith(prefix) ||
+                listing.Model.StartsWith(prefix) ||
+                (listing.Make + " " + listing.Model).StartsWith(prefix))
+            .Select(listing => listing.Make + " " + listing.Model);
+
+        var cities = listings
+            .Where(listing => listing.City.StartsWith(prefix))
+            .Select(listing => listing.City);
+
+        var suggestions = await motorcycles
+            .Union(cities)
+            .OrderBy(suggestion => suggestion)
+            .Take(12)
+            .ToListAsync(cancellationToken);
+
+        return Json(suggestions);
     }
 
     [HttpGet]
