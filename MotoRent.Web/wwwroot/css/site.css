@@ -18,9 +18,18 @@ body {
     margin-bottom: 60px;
     color: var(--moto-ink);
     background-color: #edf2f4;
-    background-image: radial-gradient(ellipse at 92% 5%, #fff1d8 0%, transparent 36%), linear-gradient(160deg, #f8fafb 0%, #edf2f4 65%, #e6edf0 100%);
+    background-image: linear-gradient(90deg, rgb(248 250 251 / 92%), rgb(237 242 244 / 72%)), url("../Images/motorent-background.png");
+    background-position: center, right center;
+    background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
+}
+
+@media (max-width: 767.98px) {
+    body {
+        background-attachment: scroll;
+        background-position: center top, 72% top;
+    }
 }
 
 .footer {
@@ -605,4 +614,111 @@ button.moto-calendar-day-available:hover {
     border-color: var(--moto-accent-hover);
     background: var(--moto-accent);
     color: var(--moto-ink);
+}
+
+.moto-navbar {
+    padding-block: 0.8rem;
+    background: #192830;
+    box-shadow: 0 0.35rem 1rem rgb(23 32 40 / 18%);
+}
+
+    .moto-navbar .navbar-brand {
+        color: #ffbc55;
+        font-size: 1.35rem;
+        font-weight: 800;
+    }
+
+        .moto-navbar .navbar-brand:hover,
+        .moto-navbar .navbar-brand:focus-visible {
+            color: #ffda96;
+        }
+
+    .moto-navbar .navbar-nav .nav-link {
+        padding-inline: 0.75rem;
+        border-radius: 0.55rem;
+        color: #edf2f4;
+    }
+
+        .moto-navbar .navbar-nav .nav-link:hover,
+        .moto-navbar .navbar-nav .nav-link:focus-visible {
+            background: #31434d;
+            color: #fff;
+        }
+
+.moto-account-nav {
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.moto-navbar .moto-nav-button {
+    padding: 0.5rem 1rem;
+    border-radius: 0.65rem;
+    font-weight: 700;
+}
+
+.moto-navbar .moto-nav-outline {
+    border-color: #9cabb2;
+    color: #fff;
+}
+
+    .moto-navbar .moto-nav-outline:hover,
+    .moto-navbar .moto-nav-outline:focus-visible {
+        border-color: #fff;
+        background: #fff;
+        color: #192830;
+    }
+
+.moto-navbar .moto-nav-accent,
+.moto-navbar .moto-role-badge {
+    border-color: #ffbc55;
+    background: #ffbc55;
+    color: #172028;
+}
+
+    .moto-navbar .moto-nav-accent:hover,
+    .moto-navbar .moto-nav-accent:focus-visible {
+        border-color: #ffda96;
+        background: #ffda96;
+        color: #172028;
+    }
+
+.moto-privacy {
+    max-width: 52rem;
+    margin: 1rem auto 3rem;
+    padding: clamp(1.25rem, 5vw, 3rem);
+    border: 1px solid var(--moto-line);
+    border-radius: 1rem;
+    background: var(--moto-surface);
+}
+
+    .moto-privacy h1 {
+        margin-bottom: 1rem;
+        font-weight: 800;
+    }
+
+    .moto-privacy section {
+        margin-top: 1.5rem;
+    }
+
+    .moto-privacy h2 {
+        font-size: 1.25rem;
+        font-weight: 750;
+    }
+
+    .moto-privacy p {
+        color: var(--moto-muted);
+    }
+
+@media (min-width: 1200px) {
+    .moto-account-nav {
+        align-items: center;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .moto-account-nav {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #53656e;
+    }
 }

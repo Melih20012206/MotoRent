@@ -27,12 +27,32 @@ public class FavoritesController : Controller
     {
         var userId = userManager.GetUserId(User);
 
+        if (userId is null)
+        {
+            return Forbid();
+        }
+
         var listings = await dbContext.FavoriteListings
             .AsNoTracking()
             .Where(favorite => favorite.UserId == userId)
-            .OrderBy(favorite => favorite.RentalListing.Make)
-            .ThenBy(favorite => favorite.RentalListing.Model)
             .Select(favorite => favorite.RentalListing)
+            .OrderBy(listing => listing.Make)
+            .ThenBy(listing => listing.Model)
+            .ThenBy(listing => listing.Id)
+            .Select(listing => new RentalListingCardViewModel
+            {
+                Id = listing.Id,
+                Make = listing.Make,
+                Model = listing.Model,
+                City = listing.City,
+                DailyPrice = listing.DailyPrice,
+                CoverImageId = dbContext.RentalListingImages
+                    .Where(image => image.RentalListingId == listing.Id)
+                    .OrderByDescending(image => (int?)image.Id == listing.CoverImageId)
+                    .ThenBy(image => image.Id)
+                    .Select(image => (int?)image.Id)
+                    .FirstOrDefault()
+            })
             .ToListAsync();
 
         return View(listings);

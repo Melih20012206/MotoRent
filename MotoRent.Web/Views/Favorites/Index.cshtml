@@ -1,37 +1,46 @@
-﻿@model IReadOnlyList<RentalListing>
+﻿@model IReadOnlyList<RentalListingCardViewModel>
 
 @{
     ViewData["Title"] = "Моите любими";
 }
 
-<h1 class="my-4">@ViewData["Title"]</h1>
+<div class="moto-catalog">
+    <div class="moto-catalog-heading">
+        <h1>@ViewData["Title"]</h1>
+    </div>
 
-@if (Model.Count == 0)
-{
-    <p>Все още нямаш запазени обяви.</p>
-    <a asp-controller="RentalListings" asp-action="Index">Разгледай обявите</a>
-}
-else
-{
-    <ul class="list-group">
-        @foreach (var listing in Model)
-        {
-            <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <div>
-                    <a asp-controller="RentalListings"
-                       asp-action="Details"
-                       asp-route-id="@listing.Id"
-                       class="fw-bold">@listing.Make @listing.Model</a>
-                    <div>@listing.City · @listing.DailyPrice.ToString("0.00") € / ден</div>
+    @if (Model.Count == 0)
+    {
+        <div class="moto-catalog-empty">
+            <p>Все още нямаш запазени обяви.</p>
+
+            <a asp-controller="RentalListings"
+               asp-action="Index"
+               class="btn btn-primary">Разгледай обявите</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var listing in Model)
+            {
+                <div class="col-sm-6 col-lg-4 d-flex flex-column">
+                    <div class="flex-grow-1">
+                        <partial name="_RentalListingCard" model="listing" />
+                    </div>
+
+                    <form asp-action="Remove"
+                          asp-route-id="@listing.Id"
+                          method="post"
+                          class="mt-2">
+                        <input type="hidden" name="fromFavorites" value="true" />
+
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            Премахни от любими
+                        </button>
+                    </form>
                 </div>
-
-                <form asp-action="Remove" asp-route-id="@listing.Id" method="post">
-                    <input type="hidden" name="fromFavorites" value="true" />
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                        Премахни
-                    </button>
-                </form>
-            </li>
-        }
-    </ul>
-}
+            }
+        </div>
+    }
+</div>
