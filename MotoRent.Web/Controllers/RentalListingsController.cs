@@ -291,6 +291,8 @@ public class RentalListingsController : Controller
 
         var canModeratePhotos = await CanModeratePhotosAsync(userId);
 
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
         var deletedCount = await dbContext.RentalListingImages
             .Where(image =>
                 image.Id == imageId &&
@@ -302,6 +304,13 @@ public class RentalListingsController : Controller
         {
             return NotFound();
         }
+
+        await dbContext.RentalListings
+            .Where(listing => listing.Id == id && listing.CoverImageId == imageId)
+            .ExecuteUpdateAsync(update =>
+                update.SetProperty(listing => listing.CoverImageId, (int?)null));
+
+        await transaction.CommitAsync();
 
         TempData["SuccessMessage"] = "Снимката е премахната.";
         return RedirectToAction(nameof(Details), new { id });
