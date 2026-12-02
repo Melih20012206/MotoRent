@@ -1,4 +1,6 @@
-﻿@model RentalListingDetailsViewModel
+﻿@using System.Globalization
+@using System.Text.Json
+@model RentalListingDetailsViewModel
 
 @inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> UserManager
 
@@ -15,6 +17,18 @@
         ? Html.GetEnumSelectList<MotorcycleCategory>()
             .FirstOrDefault(item => item.Value == ((int)category).ToString())?.Text
         : null;
+
+    var calendarDays = JsonSerializer.Serialize(
+        Model.Availability.Select(day => new
+        {
+            date = day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            isBooked = day.IsBooked
+        }));
+
+    var dailyPrice = listing.DailyPrice.ToString(CultureInfo.InvariantCulture);
+    var bookingUrl = isOwner
+        ? null
+        : Url.Action("Create", "RentalRequests", new { id = listing.Id });
 }
 
 @if (TempData["SuccessMessage"] is string message)
@@ -115,7 +129,8 @@
                                       asp-route-id="@listing.Id"
                                       method="post">
                                     <input type="hidden" name="imageId" value="@imageId" />
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-primary">
                                         Направи корица
                                     </button>
                                 </form>
@@ -125,7 +140,8 @@
                                   asp-route-id="@listing.Id"
                                   method="post">
                                 <input type="hidden" name="imageId" value="@imageId" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
                                     Премахни снимката
                                 </button>
                             </form>
@@ -161,7 +177,15 @@
     </section>
 }
 
-<section class="my-4" aria-labelledby="availability-heading">
+<div id="rental-calendar"
+     data-days="@calendarDays"
+     data-daily-price="@dailyPrice"
+     data-booking-url="@bookingUrl">
+</div>
+
+<section id="rental-calendar-fallback"
+         class="my-4"
+         aria-labelledby="availability-heading">
     <h2 id="availability-heading" class="h5">Наличност за следващите 30 дни</h2>
 
     <ul class="list-unstyled row row-cols-2 row-cols-sm-4 row-cols-lg-6 g-2">
@@ -169,7 +193,7 @@
         {
             <li class="col">
                 <div class="border rounded p-2">
-                    <time datetime="@day.Date.ToString("yyyy-MM-dd")"
+                    <time datetime="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
                           class="d-block fw-semibold">
                         @day.Date.ToString("dd.MM.yyyy")
                     </time>
@@ -204,4 +228,8 @@ else
        class="btn btn-outline-danger">
         ♡ Добави в любими
     </a>
+}
+
+@section Scripts {
+    <script src="~/js/rental-calendar.js" asp-append-version="true" defer></script>
 }

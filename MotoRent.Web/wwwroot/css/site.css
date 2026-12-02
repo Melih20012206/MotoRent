@@ -523,3 +523,86 @@ body {
         width: 100%;
     }
 }
+
+.moto-calendar {
+    margin-block: 1.5rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--moto-line);
+    border-radius: 1rem;
+    background: var(--moto-surface);
+}
+
+    .moto-calendar h2 {
+        margin-bottom: 0.75rem;
+        font-size: 1.4rem;
+        font-weight: 750;
+    }
+
+.moto-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.moto-calendar-day {
+    display: grid;
+    gap: 0.2rem;
+    width: 100%;
+    padding: 0.65rem 0.25rem;
+    border: 1px solid var(--moto-line);
+    border-radius: 0.6rem;
+    background: var(--moto-soft);
+    color: var(--moto-ink);
+    text-align: center;
+}
+
+    .moto-calendar-day time {
+        font-weight: 750;
+    }
+
+    .moto-calendar-day span {
+        font-size: 0.8rem;
+    }
+
+    .moto-calendar-day:disabled {
+        background: #fae9e9;
+        color: #842029;
+    }
+
+    .moto-calendar-day[aria-pressed="true"] {
+        border-color: var(--moto-accent-hover);
+        background: var(--moto-accent);
+    }
+
+    .moto-calendar-day:focus-visible {
+        outline: 2px solid #32658a;
+        outline-offset: 2px;
+    }
+
+.moto-calendar-day-available {
+    border-color: #b7d9c4;
+    background: #e8f5ec;
+    color: #155734;
+}
+
+button.moto-calendar-day-available:hover {
+    border-color: #52966b;
+    background: #d3ecdc;
+}
+
+.moto-calendar-day-booked,
+.moto-calendar-day-booked:disabled {
+    border-color: #e5b5b5;
+    background: #fae9e9;
+    color: #842029;
+}
+
+.moto-calendar-day[aria-pressed="true"],
+.moto-calendar-day[aria-pressed="true"]:hover {
+    border-color: var(--moto-accent-hover);
+    background: var(--moto-accent);
+    color: var(--moto-ink);
+}

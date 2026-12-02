@@ -29,7 +29,10 @@ public class RentalRequestsController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create(int id)
+    public async Task<IActionResult> Create(
+     int id,
+     DateOnly? startDate,
+     DateOnly? endDate)
     {
         var renterId = userManager.GetUserId(User);
 
@@ -52,7 +55,11 @@ public class RentalRequestsController : Controller
             return Forbid();
         }
 
-        return ShowCreateForm(listing, new CreateRentalRequestViewModel());
+        return ShowCreateForm(listing, new CreateRentalRequestViewModel
+        {
+            StartDate = startDate,
+            EndDate = endDate
+        });
     }
 
     [HttpPost]
