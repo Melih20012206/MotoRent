@@ -1,31 +1,47 @@
 ﻿@model MotoRent.Web.Models.RentalListingCardViewModel
 
-<article class="card h-100 overflow-hidden">
-    @if (Model.CoverImageId is int imageId)
-    {
-        <img class="card-img-top"
-             src="@Url.Action("Image", "RentalListings", new { area = "", id = imageId })"
-             alt="@($"{Model.Make} {Model.Model}")"
-             loading="lazy"
-             style="aspect-ratio: 16 / 9; object-fit: cover;" />
-    }
-    else
-    {
-        <div class="bg-light text-muted d-flex align-items-center justify-content-center"
-             style="aspect-ratio: 16 / 9;">
-            Няма снимка
+@{
+    var motorcycleName = $"{Model.Make} {Model.Model}";
+}
+
+<article class="moto-listing-card">
+    <a asp-area=""
+       asp-controller="RentalListings"
+       asp-action="Details"
+       asp-route-id="@Model.Id"
+       class="moto-listing-media"
+       aria-label="@($"Виж обявата за {motorcycleName}")">
+        @if (Model.CoverImageId is int imageId)
+        {
+            <img src="@Url.Action("Image", "RentalListings", new { area = "", id = imageId })"
+                 alt="@motorcycleName"
+                 loading="lazy"
+                 decoding="async" />
+        }
+        else
+        {
+            <span class="moto-listing-placeholder">Няма снимка</span>
+        }
+    </a>
+
+    <div class="moto-listing-body">
+        <h2 class="moto-listing-title">@motorcycleName</h2>
+        <p class="moto-listing-city">@Model.City</p>
+
+        <div class="moto-listing-bottom">
+            <p class="moto-listing-price">
+                <strong>@Model.DailyPrice.ToString("0.00") €</strong>
+                <span>/ ден</span>
+            </p>
+
+            <a asp-area=""
+               asp-controller="RentalListings"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn moto-listing-button"
+               aria-label="@($"Виж обявата за {motorcycleName}")">
+                Виж обявата <span aria-hidden="true">→</span>
+            </a>
         </div>
-    }
-
-    <div class="card-body">
-        <h2 class="h5">@Model.Make @Model.Model</h2>
-        <p class="text-muted mb-2">@Model.City</p>
-        <p class="fw-bold mb-0">@Model.DailyPrice.ToString("0.00") € / ден</p>
-
-        <a asp-area=""
-           asp-controller="RentalListings"
-           asp-action="Details"
-           asp-route-id="@Model.Id"
-           class="btn btn-outline-primary mt-3">Виж обявата</a>
     </div>
 </article>
